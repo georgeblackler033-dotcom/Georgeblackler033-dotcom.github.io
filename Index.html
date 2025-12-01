@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Clicker Tycoon</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f8ff;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #4CAF50;
+        }
+        #moneyDisplay {
+            font-size: 2.5em;
+            margin: 20px 0;
+            color: #008080;
+        }
+        #clickerButton {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.5em;
+            cursor: pointer;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+        #clickerButton:hover {
+            background-color: #45a049;
+        }
+        #clickerButton:active {
+            transform: scale(0.95);
+        }
+        .upgrades-section {
+            border-top: 2px solid #ccc;
+            padding-top: 20px;
+            text-align: left;
+        }
+        .upgrade {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #eee;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .upgrade-button {
+            background-color: #008CBA;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        .upgrade-button:hover:not(:disabled) {
+            background-color: #007bb5;
+        }
+        .upgrade-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .upgrade-info {
+            flex-grow: 1;
+        }
+        .upgrade-name {
+            font-weight: bold;
+        }
+        .upgrade-cost {
+            font-size: 0.9em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Dog Clicker Tycoon 🐶</h1>
+        <div id="moneyDisplay">Money: $0</div>
+        
+        <button id="clickerButton">Click for Money!</button>
+
+        <div class="upgrades-section">
+            <h2>Upgrades</h2>
+            <div class="upgrade">
+                <div class="upgrade-info">
+                    <div class="upgrade-name">Pawsitive Boost (+1x)</div>
+                    <div class="upgrade-cost">Cost: $<span id="cost1">10</span></div>
+                </div>
+                <button class="upgrade-button" id="upgrade1">Buy</button>
+            </div>
+            <div class="upgrade">
+                <div class="upgrade-info">
+                    <div class="upgrade-name">Good Doggo Bonus (+5x)</div>
+                    <div class="upgrade-cost">Cost: $<span id="cost2">100</span></div>
+                </div>
+                <button class="upgrade-button" id="upgrade2">Buy</button>
+            </div>
+            <div class="upgrade">
+                <div class="upgrade-info">
+                    <div class="upgrade-name">Best Boy Multiplier (+10x)</div>
+                    <div class="upgrade-cost">Cost: $<span id="cost3">500</span></div>
+                </div>
+                <button class="upgrade-button" id="upgrade3">Buy</button>
+            </div>
+            <div class="upgrade">
+                <div class="upgrade-info">
+                    <div class="upgrade-name">Ultimate Good Boy (100x)</div>
+                    <div class="upgrade-cost">Cost: $<span id="cost4">10000</span></div>
+                </div>
+                <button class="upgrade-button" id="upgrade4">Buy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state variables
+        let money = 0;
+        let clickMultiplier = 1;
+        const upgradeCosts = {
+            upgrade1: 10,
+            upgrade2: 100,
+            upgrade3: 500,
+            upgrade4: 10000
+        };
+
+        // DOM elements
+        const moneyDisplay = document.getElementById('moneyDisplay');
+        const clickerButton = document.getElementById('clickerButton');
+        const upgrade1Btn = document.getElementById('upgrade1');
+        const upgrade2Btn = document.getElementById('upgrade2');
+        const upgrade3Btn = document.getElementById('upgrade3');
+        const upgrade4Btn = document.getElementById('upgrade4');
+
+        // Functions
+        function updateMoneyDisplay() {
+            moneyDisplay.textContent = `Money: $${money}`;
+        }
+
+        function updateButtonStates() {
+            upgrade1Btn.disabled = money < upgradeCosts.upgrade1;
+            upgrade2Btn.disabled = money < upgradeCosts.upgrade2;
+            upgrade3Btn.disabled = money < upgradeCosts.upgrade3;
+            upgrade4Btn.disabled = money < upgradeCosts.upgrade4;
+        }
+
+        function buyUpgrade(upgradeId) {
+            const cost = upgradeCosts[upgradeId];
+            if (money >= cost) {
+                money -= cost;
+                switch(upgradeId) {
+                    case 'upgrade1':
+                        clickMultiplier += 1;
+                        break;
+                    case 'upgrade2':
+                        clickMultiplier += 5;
+                        break;
+                    case 'upgrade3':
+                        clickMultiplier += 10;
+                        break;
+                    case 'upgrade4':
+                        // The ultimate upgrade
+                        clickMultiplier = 100;
+                        upgrade4Btn.disabled = true; // Disable after max is reached
+                        alert("You've reached the max multiplier! You are the ultimate dog clicker tycoon!");
+                        break;
+                }
+                updateMoneyDisplay();
+                updateButtonStates();
+            }
+        }
+
+        // Event listeners
+        clickerButton.addEventListener('click', () => {
+            money += clickMultiplier;
+            updateMoneyDisplay();
+            updateButtonStates();
+        });
+
+        upgrade1Btn.addEventListener('click', () => buyUpgrade('upgrade1'));
+        upgrade2Btn.addEventListener('click', () => buyUpgrade('upgrade2'));
+        upgrade3Btn.addEventListener('click', () => buyUpgrade('upgrade3'));
+        upgrade4Btn.addEventListener('click', () => buyUpgrade('upgrade4'));
+        
+        // Initial setup
+        updateMoneyDisplay();
+        updateButtonStates();
+
+    </script>
+
+</body>
+</html>
